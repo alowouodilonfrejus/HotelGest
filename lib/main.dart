@@ -1,138 +1,53 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:flutter_windows_app/screens/home_screen.dart';
 
 void main() async {
+  // Initialisation obligatoire pour Flutter desktop
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Attendre que le gestionnaire de fenêtre soit prêt
   await windowManager.ensureInitialized();
 
-  await windowManager.setTitle('Mon Application Windows');
-  await windowManager.setMinimumSize(const Size(800, 600));
-  await windowManager.setSize(const Size(1200, 800));
+  // --- Configuration de la fenêtre Windows ---
+  await windowManager.setTitle('TaskWin - Gestionnaire de tâches');
+  await windowManager.setMinimumSize(const Size(700, 500));
+  await windowManager.setSize(const Size(900, 700));
   await windowManager.center();
 
-  runApp(const MonApplication());
+  runApp(const TaskWinApp());
 }
 
-class MonApplication extends StatelessWidget {
-  const MonApplication({super.key});
+/// Widget racine de l'application
+class TaskWinApp extends StatelessWidget {
+  const TaskWinApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Ma App Windows',
+      title: 'TaskWin',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0078D7)),
         useMaterial3: true,
-      ),
-      home: const AccueilPage(),
-    );
-  }
-}
-
-class AccueilPage extends StatefulWidget {
-  const AccueilPage({super.key});
-
-  @override
-  State<AccueilPage> createState() => _AccueilPageState();
-}
-
-class _AccueilPageState extends State<AccueilPage> {
-  int _compteur = 0;
-  bool _prefChargee = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _chargerPreferences();
-  }
-
-  Future<void> _chargerPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _compteur = prefs.getInt('compteur') ?? 0;
-      _prefChargee = true;
-    });
-  }
-
-  Future<void> _sauvegarderPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('compteur', _compteur);
-  }
-
-  void _incrementer() {
-    setState(() {
-      _compteur++;
-    });
-    _sauvegarderPreferences();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Application Windows - Dart + Flutter'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.desktop_windows, size: 80, color: Colors.blue),
-              const SizedBox(height: 24),
-              Text(
-                'Bienvenue sur Windows !',
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                      const Text(
-                        'Compteur (sauvegardé localement :',
-                        style: TextStyle(fontSize: 16),
-                      ),
-                      Text(
-                        '$_compteur',
-                        style: Theme.of(context).textTheme.displayMedium,
-                      ),
-                      const SizedBox(height: 12),
-                      if (!_prefChargee)
-                        const CircularProgressIndicator(),
-                      if (_prefChargee)
-                        const Text('Valeur restaurée depuis les préférences Windows'),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: _incrementer,
-                icon: const Icon(Icons.add),
-                label: const Text('Incrémenter le compteur'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                ),
-              ),
-            ],
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0078D7),
+          brightness: Brightness.light,
+        ),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+        ),
+        cardTheme: CardTheme(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          backgroundColor: Color(0xFF0078D7),
+        ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementer,
-        tooltip: 'Ajouter 1',
-        child: const Icon(Icons.add),
-      ),
+      home: const HomeScreen(),
     );
   }
 }
