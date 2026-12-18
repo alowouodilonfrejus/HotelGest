@@ -56,3 +56,10 @@
 - L’autorisation `billing.depart_without_balance` est distincte de `invoices.close` et réservée à l’administrateur.
 - Les documents PDF sont générés localement avec `pdf` et envoyés à l’impression via `printing`; aucun service en ligne n’est requis.
 - La première interface de facture saisit séparément hébergement et consommations, en attendant le raccordement automatique aux lignes détaillées des séjours.
+
+## Phase 8
+
+- Les rapports sont calculés localement à partir de SQLite et couvrent occupation, recettes par service, recettes par moyen de paiement et état des chambres.
+- Les exports CSV et XLSX passent par un service dédié ; le chemin de sortie est choisi par l’utilisateur pour rester compatible avec Windows hors ligne.
+- La sauvegarde est une copie SQLite contrôlée par permission ; la restauration demande également le droit administrateur et recommande un redémarrage de l’application.
+- Les sauvegardes ne sont pas compressées ni chiffrées dans cette version locale mono-poste.

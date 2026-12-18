@@ -49,3 +49,7 @@ class AppDatabase extends _$AppDatabase {
 final databaseProvider = Provider<AppDatabase>((ref) {
   throw StateError('The database provider must be overridden at startup.');
 });
+
+final databasePathProvider = Provider<String>((ref) {
+  throw StateError('The database path provider must be overridden at startup.');
+});

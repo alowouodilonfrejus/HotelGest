@@ -8,6 +8,7 @@ import '../../data/reservations/reservation_repository.dart';
 import '../../data/stays/stay_repository.dart';
 import '../../data/restaurant/restaurant_repository.dart';
 import '../../data/billing/billing_repository.dart';
+import '../../data/reports/report_repository.dart';
 import '../../logic/clients/client_service.dart';
 import '../../logic/auth/auth_models.dart';
 import '../../logic/auth/auth_service.dart';
@@ -16,6 +17,9 @@ import '../../logic/reservations/reservation_service.dart';
 import '../../logic/stays/stay_service.dart';
 import '../../logic/restaurant/restaurant_service.dart';
 import '../../logic/billing/billing_service.dart';
+import '../../logic/backup/backup_service.dart';
+import '../../logic/exports/export_service.dart';
+import '../../logic/reports/report_service.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) {
   final database = ref.watch(databaseProvider);
@@ -53,3 +57,12 @@ final restaurantServiceProvider = Provider<RestaurantService>((ref) {
 final billingServiceProvider = Provider<BillingService>((ref) {
   return BillingService(DriftBillingRepository(ref.watch(databaseProvider)));
 });
+
+final reportServiceProvider = Provider<ReportService>((ref) {
+  return ReportService(DriftReportRepository(ref.watch(databaseProvider)));
+});
+
+final exportServiceProvider =
+    Provider<ExportService>((ref) => const ExportService());
+final backupServiceProvider =
+    Provider<BackupService>((ref) => const BackupService());

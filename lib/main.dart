@@ -17,7 +17,10 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(database)],
+      overrides: [
+        databaseProvider.overrideWithValue(database),
+        databasePathProvider.overrideWithValue(databaseFile.path),
+      ],
       child: const HotelGestApp(),
     ),
   );

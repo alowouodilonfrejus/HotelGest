@@ -12,6 +12,7 @@ import 'clients/clients_page.dart';
 import 'rooms/rooms_page.dart';
 import 'reservations/planning_page.dart';
 import 'restaurant/restaurant_page.dart';
+import 'reports/reports_page.dart';
 import 'settings/settings_page.dart';
 import 'stays/stays_page.dart';
 import 'theme/app_theme.dart';
@@ -91,6 +92,8 @@ Widget _pageFor(String path, String title) {
       return const RestaurantPage();
     case '/facturation':
       return const BillingPage();
+    case '/rapports':
+      return const ReportsPage();
     case '/parametrage':
       return const SettingsPage();
     default:
