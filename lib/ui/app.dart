@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'auth/auth_providers.dart';
 import 'auth/login_page.dart';
+import 'billing/billing_page.dart';
 import '../../logic/auth/session_timeout.dart';
 import 'clients/clients_page.dart';
 import 'rooms/rooms_page.dart';
@@ -88,6 +89,8 @@ Widget _pageFor(String path, String title) {
       return const StaysPage();
     case '/restauration':
       return const RestaurantPage();
+    case '/facturation':
+      return const BillingPage();
     case '/parametrage':
       return const SettingsPage();
     default:

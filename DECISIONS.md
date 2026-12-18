@@ -48,3 +48,11 @@
 - Une consommation cible soit un séjour, soit une table ; le service refuse une saisie sans cible.
 - La modification porte uniquement sur la quantité ; le prix unitaire reste immuable.
 - L’annulation est une transition d’état tracée, séparée du droit de saisie.
+
+## Phase 7
+
+- Les factures sont immuables après clôture ; le service refuse tout paiement supplémentaire sur une facture clôturée.
+- L’acompte est conservé séparément du paiement final et déduit dans le calcul du solde.
+- L’autorisation `billing.depart_without_balance` est distincte de `invoices.close` et réservée à l’administrateur.
+- Les documents PDF sont générés localement avec `pdf` et envoyés à l’impression via `printing`; aucun service en ligne n’est requis.
+- La première interface de facture saisit séparément hébergement et consommations, en attendant le raccordement automatique aux lignes détaillées des séjours.
