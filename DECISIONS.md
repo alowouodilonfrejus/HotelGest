@@ -18,3 +18,11 @@
 - Les permissions sont stockées en JSON dans le rôle ; `AuthorizationService` refuse l'opération dans le service métier lorsqu'un droit manque.
 - Le journal d'audit conserve uniquement l'action, le type et l'identifiant technique de l'entité ; les données personnelles sont exclues.
 - Toute interaction dans le shell réinitialise l'activité ; une session inactive quinze minutes est déconnectée automatiquement.
+
+## Phase 3
+
+- Les états de chambre utilisent les libellés français persistés en base et une machine d’états explicite dans `lib/logic/rooms`.
+- Une chambre sale ou en maintenance ne peut jamais passer directement à occupée ; une chambre occupée passe d’abord par sale lors du départ dans la phase séjour.
+- La recherche client est locale, insensible à la casse pour le nom et directe pour le téléphone.
+- Les fiches clients sont supprimées logiquement et chaque écriture conserve l’utilisateur et la date de modification.
+- La page Paramétrage expose les cinq référentiels de l’hôtel ; leurs écrans d’édition détaillés seront livrés avec les flux métier qui les utilisent.

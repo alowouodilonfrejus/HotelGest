@@ -1,9 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/auth/auth_repository.dart';
+import '../../data/clients/client_repository.dart';
 import '../../data/database/app_database.dart';
+import '../../data/rooms/room_repository.dart';
+import '../../logic/clients/client_service.dart';
 import '../../logic/auth/auth_models.dart';
 import '../../logic/auth/auth_service.dart';
+import '../../logic/rooms/room_service.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) {
   final database = ref.watch(databaseProvider);
@@ -15,3 +19,11 @@ final authServiceProvider = Provider<AuthService>((ref) {
 
 final sessionProvider = StateProvider<AuthUser?>((ref) => null);
 final lastActivityProvider = StateProvider<DateTime>((ref) => DateTime.now());
+
+final clientServiceProvider = Provider<ClientService>((ref) {
+  return ClientService(DriftClientRepository(ref.watch(databaseProvider)));
+});
+
+final roomServiceProvider = Provider<RoomService>((ref) {
+  return RoomService(DriftRoomRepository(ref.watch(databaseProvider)));
+});

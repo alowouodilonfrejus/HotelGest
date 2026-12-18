@@ -7,6 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'auth/auth_providers.dart';
 import 'auth/login_page.dart';
 import '../../logic/auth/session_timeout.dart';
+import 'clients/clients_page.dart';
+import 'rooms/rooms_page.dart';
+import 'settings/settings_page.dart';
 import 'theme/app_theme.dart';
 
 class HotelGestApp extends ConsumerWidget {
@@ -52,8 +55,7 @@ final _router = GoRouter(
         for (final entry in _pageTitles.entries)
           GoRoute(
               path: entry.key,
-              builder: (context, state) =>
-                  _PlaceholderPage(title: entry.value)),
+              builder: (context, state) => _pageFor(entry.key, entry.value)),
       ],
     ),
   ],
@@ -62,12 +64,27 @@ final _router = GoRouter(
 const _pageTitles = {
   '/planning': 'Planning',
   '/sejours': 'Séjours',
+  '/clients': 'Clients',
+  '/chambres': 'Chambres',
   '/restauration': 'Restauration',
   '/facturation': 'Facturation',
   '/rapports': 'Rapports',
   '/parametrage': 'Paramétrage',
 };
 final _routes = ['/accueil', ..._pageTitles.keys];
+
+Widget _pageFor(String path, String title) {
+  switch (path) {
+    case '/clients':
+      return const ClientsPage();
+    case '/chambres':
+      return const RoomsPage();
+    case '/parametrage':
+      return const SettingsPage();
+    default:
+      return _PlaceholderPage(title: title);
+  }
+}
 
 class _AppShell extends ConsumerWidget {
   const _AppShell({required this.child});
@@ -106,6 +123,14 @@ class _AppShell extends ConsumerWidget {
                     icon: Icon(Icons.bed_outlined),
                     selectedIcon: Icon(Icons.bed),
                     label: Text('Séjours')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.people_outline),
+                    selectedIcon: Icon(Icons.people),
+                    label: Text('Clients')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.meeting_room_outlined),
+                    selectedIcon: Icon(Icons.meeting_room),
+                    label: Text('Chambres')),
                 NavigationRailDestination(
                     icon: Icon(Icons.restaurant_outlined),
                     selectedIcon: Icon(Icons.restaurant),
