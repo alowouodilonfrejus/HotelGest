@@ -14,3 +14,6 @@ flutter build windows --release
 ```
 
 La base SQLite est créée automatiquement dans le dossier de données applicatives.
+
+Au premier lancement, HotelGest demande de créer le mot de passe du compte
+administrateur `admin`. Les mots de passe sont hachés avec bcrypt.

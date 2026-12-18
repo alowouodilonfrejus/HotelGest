@@ -1,25 +1,51 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'auth/auth_providers.dart';
+import 'auth/login_page.dart';
+import '../../logic/auth/session_timeout.dart';
 import 'theme/app_theme.dart';
 
-class HotelGestApp extends StatelessWidget {
+class HotelGestApp extends ConsumerWidget {
   const HotelGestApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp.router(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(sessionProvider);
+    if (user == null) {
+      return MaterialApp(
         title: 'HotelGest',
         theme: AppTheme.light(),
-        routerConfig: _router,
+        home: const LoginPage(),
         debugShowCheckedModeBanner: false,
       );
+    }
+    if (user.mustChangePassword) {
+      return MaterialApp(
+        title: 'HotelGest',
+        theme: AppTheme.light(),
+        home: ChangePasswordPage(user: user),
+        debugShowCheckedModeBanner: false,
+      );
+    }
+    return MaterialApp.router(
+      title: 'HotelGest',
+      theme: AppTheme.light(),
+      routerConfig: _router,
+      debugShowCheckedModeBanner: false,
+    );
+  }
 }
 
 final _router = GoRouter(
   initialLocation: '/accueil',
   routes: [
     ShellRoute(
-      builder: (context, state, child) => _AppShell(child: child),
+      builder: (context, state, child) =>
+          _SessionWatcher(child: _AppShell(child: child)),
       routes: [
         GoRoute(
             path: '/accueil', builder: (context, state) => const _HomePage()),
@@ -43,13 +69,13 @@ const _pageTitles = {
 };
 final _routes = ['/accueil', ..._pageTitles.keys];
 
-class _AppShell extends StatelessWidget {
+class _AppShell extends ConsumerWidget {
   const _AppShell({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
         body: Row(
           children: [
             NavigationRail(
@@ -60,6 +86,12 @@ class _AppShell extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(8, 20, 8, 28),
                 child: Text('HG',
                     style: Theme.of(context).textTheme.headlineSmall),
+              ),
+              trailing: IconButton(
+                tooltip: 'Se déconnecter',
+                onPressed: () =>
+                    ref.read(sessionProvider.notifier).state = null,
+                icon: const Icon(Icons.logout),
               ),
               destinations: const [
                 NavigationRailDestination(
@@ -102,6 +134,48 @@ class _AppShell extends StatelessWidget {
     final index = _routes.indexOf(GoRouterState.of(context).uri.path);
     return index < 0 ? 0 : index;
   }
+}
+
+class _SessionWatcher extends ConsumerStatefulWidget {
+  const _SessionWatcher({required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<_SessionWatcher> createState() => _SessionWatcherState();
+}
+
+class _SessionWatcherState extends ConsumerState<_SessionWatcher> {
+  static const _policy = SessionTimeout();
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) => _checkTimeout());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _checkTimeout() {
+    final user = ref.read(sessionProvider);
+    final lastActivity = ref.read(lastActivityProvider);
+    if (user != null &&
+        _policy.isExpired(lastActivity: lastActivity, now: DateTime.now())) {
+      ref.read(sessionProvider.notifier).state = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+        onPointerDown: (_) =>
+            ref.read(lastActivityProvider.notifier).state = DateTime.now(),
+        child: widget.child,
+      );
 }
 
 class _HomePage extends StatelessWidget {

@@ -9,3 +9,12 @@
 - La navigation initiale utilise une `NavigationRail`, adaptée à un poste de réception Windows et aux nombreux modules prévus.
 - L’identité visuelle associe bleu encre, lagon, sable et corail pour évoquer un établissement chaleureux sans utiliser un kit SaaS générique.
 - Les écrans des phases suivantes sont représentés par des pages temporaires afin de garder une application compilable à chaque phase.
+
+## Phase 2
+
+- Les mots de passe sont hachés avec bcrypt via le package Dart `bcrypt` ; aucun mot de passe n'est conservé en clair.
+- Le premier compte est toujours `admin`, créé au premier lancement, avec changement de mot de passe obligatoire après la première connexion.
+- Après cinq échecs consécutifs, le compte est bloqué pendant quinze minutes.
+- Les permissions sont stockées en JSON dans le rôle ; `AuthorizationService` refuse l'opération dans le service métier lorsqu'un droit manque.
+- Le journal d'audit conserve uniquement l'action, le type et l'identifiant technique de l'entité ; les données personnelles sont exclues.
+- Toute interaction dans le shell réinitialise l'activité ; une session inactive quinze minutes est déconnectée automatiquement.
