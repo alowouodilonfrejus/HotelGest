@@ -11,6 +11,7 @@ import 'clients/clients_page.dart';
 import 'rooms/rooms_page.dart';
 import 'reservations/planning_page.dart';
 import 'settings/settings_page.dart';
+import 'stays/stays_page.dart';
 import 'theme/app_theme.dart';
 
 class HotelGestApp extends ConsumerWidget {
@@ -82,6 +83,8 @@ Widget _pageFor(String path, String title) {
       return const RoomsPage();
     case '/planning':
       return const PlanningPage();
+    case '/sejours':
+      return const StaysPage();
     case '/parametrage':
       return const SettingsPage();
     default:

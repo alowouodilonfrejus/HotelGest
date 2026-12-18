@@ -34,3 +34,10 @@
 - Le chevauchement est testé sur l’intervalle semi-ouvert `[arrivée, départ)`, ce qui permet une arrivée le jour du départ d’une réservation précédente.
 - Le tarif saisonnier est recherché nuit par nuit ; une nuit sans tarif est une erreur métier explicite.
 - Dans le premier écran de saisie, le réceptionniste saisit les identifiants client et chambre ; les sélecteurs enrichis seront reliés aux référentiels dans la finition du paramétrage.
+
+## Phase 5
+
+- Le check-in est une transaction SQLite : séjour actif, chambre occupée et historique d’état sont écrits ensemble.
+- Une arrivée exige une réservation confirmée et refuse explicitement les chambres sales ou en maintenance.
+- La prolongation ou réduction met à jour le séjour et la réservation dans la même transaction, après contrôle de chevauchement.
+- La clôture et le départ physique restent dans la facturation afin d’appliquer RG07 sur le solde avant de libérer la chambre.
