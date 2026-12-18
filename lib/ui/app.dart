@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'theme/app_theme.dart';
+
+class HotelGestApp extends StatelessWidget {
+  const HotelGestApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+        title: 'HotelGest',
+        theme: AppTheme.light(),
+        routerConfig: _router,
+        debugShowCheckedModeBanner: false,
+      );
+}
+
+final _router = GoRouter(
+  initialLocation: '/accueil',
+  routes: [
+    ShellRoute(
+      builder: (context, state, child) => _AppShell(child: child),
+      routes: [
+        GoRoute(
+            path: '/accueil', builder: (context, state) => const _HomePage()),
+        for (final entry in _pageTitles.entries)
+          GoRoute(
+              path: entry.key,
+              builder: (context, state) =>
+                  _PlaceholderPage(title: entry.value)),
+      ],
+    ),
+  ],
+);
+
+const _pageTitles = {
+  '/planning': 'Planning',
+  '/sejours': 'Séjours',
+  '/restauration': 'Restauration',
+  '/facturation': 'Facturation',
+  '/rapports': 'Rapports',
+  '/parametrage': 'Paramétrage',
+};
+final _routes = ['/accueil', ..._pageTitles.keys];
+
+class _AppShell extends StatelessWidget {
+  const _AppShell({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: _selectedIndex(context),
+              onDestinationSelected: (index) => context.go(_routes[index]),
+              labelType: NavigationRailLabelType.all,
+              leading: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 20, 8, 28),
+                child: Text('HG',
+                    style: Theme.of(context).textTheme.headlineSmall),
+              ),
+              destinations: const [
+                NavigationRailDestination(
+                    icon: Icon(Icons.dashboard_outlined),
+                    selectedIcon: Icon(Icons.dashboard),
+                    label: Text('Accueil')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.calendar_month_outlined),
+                    selectedIcon: Icon(Icons.calendar_month),
+                    label: Text('Planning')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.bed_outlined),
+                    selectedIcon: Icon(Icons.bed),
+                    label: Text('Séjours')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.restaurant_outlined),
+                    selectedIcon: Icon(Icons.restaurant),
+                    label: Text('Restauration')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.receipt_long_outlined),
+                    selectedIcon: Icon(Icons.receipt_long),
+                    label: Text('Facturation')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.bar_chart_outlined),
+                    selectedIcon: Icon(Icons.bar_chart),
+                    label: Text('Rapports')),
+                NavigationRailDestination(
+                    icon: Icon(Icons.tune_outlined),
+                    selectedIcon: Icon(Icons.tune),
+                    label: Text('Paramétrage')),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: child),
+          ],
+        ),
+      );
+
+  int _selectedIndex(BuildContext context) {
+    final index = _routes.indexOf(GoRouterState.of(context).uri.path);
+    return index < 0 ? 0 : index;
+  }
+}
+
+class _HomePage extends StatelessWidget {
+  const _HomePage();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Bonjour, équipe réception',
+                style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 8),
+            Text('Le poste de pilotage de votre hôtel.',
+                style: Theme.of(context).textTheme.bodyLarge),
+            const SizedBox(height: 36),
+            const Wrap(spacing: 16, runSpacing: 16, children: [
+              _MetricCard(
+                  label: 'Chambres', value: '25', icon: Icons.hotel_outlined),
+              _MetricCard(
+                  label: 'Arrivées du jour', value: '—', icon: Icons.login),
+              _MetricCard(
+                  label: 'Départs du jour', value: '—', icon: Icons.logout),
+            ]),
+            const SizedBox(height: 36),
+            const Text('Phase 1 prête : base locale et navigation en place.'),
+          ],
+        ),
+      );
+}
+
+class _MetricCard extends StatelessWidget {
+  const _MetricCard(
+      {required this.label, required this.value, required this.icon});
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 220,
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(icon, color: Theme.of(context).colorScheme.secondary),
+              const SizedBox(height: 22),
+              Text(value, style: Theme.of(context).textTheme.headlineMedium),
+              Text(label),
+            ]),
+          ),
+        ),
+      );
+}
+
+class _PlaceholderPage extends StatelessWidget {
+  const _PlaceholderPage({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Center(
+      child: Text(title, style: Theme.of(context).textTheme.headlineMedium));
+}
