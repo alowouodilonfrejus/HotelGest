@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../logic/auth/auth_models.dart';
 import '../database/app_database.dart';
+import '../demo/demo_data_seeder.dart';
 
 class DriftAuthRepository implements AuthRepository {
   DriftAuthRepository(this._database);
@@ -40,6 +41,7 @@ class DriftAuthRepository implements AuthRepository {
             ),
           );
     });
+    await DemoDataSeeder(_database).seed(temporaryPasswordHash: passwordHash);
   }
 
   @override

@@ -17,3 +17,7 @@ La base SQLite est créée automatiquement dans le dossier de données applicati
 
 Au premier lancement, HotelGest demande de créer le mot de passe du compte
 administrateur `admin`. Les mots de passe sont hachés avec bcrypt.
+
+Le premier lancement crée aussi les comptes temporaires `reception` et
+`serveur` avec le mot de passe choisi pour `admin`. Ils doivent être changés
+à leur première connexion.

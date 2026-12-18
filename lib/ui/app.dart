@@ -242,7 +242,7 @@ class _HomePage extends StatelessWidget {
                   label: 'Départs du jour', value: '—', icon: Icons.logout),
             ]),
             const SizedBox(height: 36),
-            const Text('Phase 1 prête : base locale et navigation en place.'),
+            const Text('Votre base locale est prête pour le service du jour.'),
           ],
         ),
       );

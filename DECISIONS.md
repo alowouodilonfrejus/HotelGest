@@ -63,3 +63,10 @@
 - Les exports CSV et XLSX passent par un service dédié ; le chemin de sortie est choisi par l’utilisateur pour rester compatible avec Windows hors ligne.
 - La sauvegarde est une copie SQLite contrôlée par permission ; la restauration demande également le droit administrateur et recommande un redémarrage de l’application.
 - Les sauvegardes ne sont pas compressées ni chiffrées dans cette version locale mono-poste.
+
+## Phase 9
+
+- Le seeder est lancé après la création du premier administrateur et est idempotent : relancer HotelGest ne duplique aucun référentiel.
+- Les données de démonstration comprennent 25 chambres, 3 catégories, 3 saisons avec 9 tarifs, 8 articles, 2 services, 2 moyens de paiement et 3 comptes utilisateurs.
+- Les comptes `reception` et `serveur` réutilisent temporairement le mot de passe choisi au premier lancement ; `mustChangePassword` les force à le remplacer.
+- La démo ne crée pas automatiquement de réservations ou de factures afin de conserver une base opérationnelle vide pour la saisie réelle.
