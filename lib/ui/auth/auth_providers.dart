@@ -4,10 +4,12 @@ import '../../data/auth/auth_repository.dart';
 import '../../data/clients/client_repository.dart';
 import '../../data/database/app_database.dart';
 import '../../data/rooms/room_repository.dart';
+import '../../data/reservations/reservation_repository.dart';
 import '../../logic/clients/client_service.dart';
 import '../../logic/auth/auth_models.dart';
 import '../../logic/auth/auth_service.dart';
 import '../../logic/rooms/room_service.dart';
+import '../../logic/reservations/reservation_service.dart';
 
 final authServiceProvider = Provider<AuthService>((ref) {
   final database = ref.watch(databaseProvider);
@@ -26,4 +28,9 @@ final clientServiceProvider = Provider<ClientService>((ref) {
 
 final roomServiceProvider = Provider<RoomService>((ref) {
   return RoomService(DriftRoomRepository(ref.watch(databaseProvider)));
+});
+
+final reservationServiceProvider = Provider<ReservationService>((ref) {
+  return ReservationService(
+      DriftReservationRepository(ref.watch(databaseProvider)));
 });

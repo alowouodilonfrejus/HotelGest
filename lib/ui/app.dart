@@ -9,6 +9,7 @@ import 'auth/login_page.dart';
 import '../../logic/auth/session_timeout.dart';
 import 'clients/clients_page.dart';
 import 'rooms/rooms_page.dart';
+import 'reservations/planning_page.dart';
 import 'settings/settings_page.dart';
 import 'theme/app_theme.dart';
 
@@ -79,6 +80,8 @@ Widget _pageFor(String path, String title) {
       return const ClientsPage();
     case '/chambres':
       return const RoomsPage();
+    case '/planning':
+      return const PlanningPage();
     case '/parametrage':
       return const SettingsPage();
     default:

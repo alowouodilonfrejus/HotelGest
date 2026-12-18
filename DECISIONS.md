@@ -26,3 +26,11 @@
 - La recherche client est locale, insensible à la casse pour le nom et directe pour le téléphone.
 - Les fiches clients sont supprimées logiquement et chaque écriture conserve l’utilisateur et la date de modification.
 - La page Paramétrage expose les cinq référentiels de l’hôtel ; leurs écrans d’édition détaillés seront livrés avec les flux métier qui les utilisent.
+
+## Phase 4
+
+- Une réservation créée depuis le planning reçoit un numéro `RES-<timestamp>` ; l’unicité finale reste imposée par l’index unique SQLite.
+- Le planning propose jour, semaine et période de 30 jours, avec une liste colorée par état en attendant la grille détaillée par chambre.
+- Le chevauchement est testé sur l’intervalle semi-ouvert `[arrivée, départ)`, ce qui permet une arrivée le jour du départ d’une réservation précédente.
+- Le tarif saisonnier est recherché nuit par nuit ; une nuit sans tarif est une erreur métier explicite.
+- Dans le premier écran de saisie, le réceptionniste saisit les identifiants client et chambre ; les sélecteurs enrichis seront reliés aux référentiels dans la finition du paramétrage.
