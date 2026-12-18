@@ -41,3 +41,10 @@
 - Une arrivée exige une réservation confirmée et refuse explicitement les chambres sales ou en maintenance.
 - La prolongation ou réduction met à jour le séjour et la réservation dans la même transaction, après contrôle de chevauchement.
 - La clôture et le départ physique restent dans la facturation afin d’appliquer RG07 sur le solde avant de libérer la chambre.
+
+## Phase 6
+
+- Une consommation copie le prix de l’article dans `consumptions.unit_price` au moment de la saisie ; aucune lecture ultérieure du catalogue ne réécrit l’historique.
+- Une consommation cible soit un séjour, soit une table ; le service refuse une saisie sans cible.
+- La modification porte uniquement sur la quantité ; le prix unitaire reste immuable.
+- L’annulation est une transition d’état tracée, séparée du droit de saisie.
