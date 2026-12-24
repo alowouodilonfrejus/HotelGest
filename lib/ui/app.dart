@@ -16,6 +16,9 @@ import 'reports/reports_page.dart';
 import 'settings/settings_page.dart';
 import 'stays/stays_page.dart';
 import 'theme/app_theme.dart';
+import 'dashboard/dashboard_page.dart';
+import '../infrastructure/api/api_config.dart';
+import '../infrastructure/api/api_providers.dart';
 
 class HotelGestApp extends ConsumerWidget {
   const HotelGestApp({super.key});
@@ -56,7 +59,7 @@ final _router = GoRouter(
           _SessionWatcher(child: _AppShell(child: child)),
       routes: [
         GoRoute(
-            path: '/accueil', builder: (context, state) => const _HomePage()),
+            path: '/accueil', builder: (context, state) => const DashboardPage()),
         for (final entry in _pageTitles.entries)
           GoRoute(
               path: entry.key,
@@ -122,7 +125,7 @@ class _AppShell extends ConsumerWidget {
               trailing: IconButton(
                 tooltip: 'Se déconnecter',
                 onPressed: () =>
-                    ref.read(sessionProvider.notifier).state = null,
+                    _logout(ref),
                 icon: const Icon(Icons.logout),
               ),
               destinations: const [
@@ -174,6 +177,13 @@ class _AppShell extends ConsumerWidget {
     final index = _routes.indexOf(GoRouterState.of(context).uri.path);
     return index < 0 ? 0 : index;
   }
+
+  Future<void> _logout(WidgetRef ref) async {
+    if (ApiConfig.fromEnvironment().apiMode) {
+      await ref.read(apiAuthServiceProvider).logout();
+    }
+    ref.read(sessionProvider.notifier).state = null;
+  }
 }
 
 class _SessionWatcher extends ConsumerStatefulWidget {
@@ -215,62 +225,6 @@ class _SessionWatcherState extends ConsumerState<_SessionWatcher> {
         onPointerDown: (_) =>
             ref.read(lastActivityProvider.notifier).state = DateTime.now(),
         child: widget.child,
-      );
-}
-
-class _HomePage extends StatelessWidget {
-  const _HomePage();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(40),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Bonjour, équipe réception',
-                style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 8),
-            Text('Le poste de pilotage de votre hôtel.',
-                style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: 36),
-            const Wrap(spacing: 16, runSpacing: 16, children: [
-              _MetricCard(
-                  label: 'Chambres', value: '25', icon: Icons.hotel_outlined),
-              _MetricCard(
-                  label: 'Arrivées du jour', value: '—', icon: Icons.login),
-              _MetricCard(
-                  label: 'Départs du jour', value: '—', icon: Icons.logout),
-            ]),
-            const SizedBox(height: 36),
-            const Text('Votre base locale est prête pour le service du jour.'),
-          ],
-        ),
-      );
-}
-
-class _MetricCard extends StatelessWidget {
-  const _MetricCard(
-      {required this.label, required this.value, required this.icon});
-
-  final String label;
-  final String value;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: 220,
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(icon, color: Theme.of(context).colorScheme.secondary),
-              const SizedBox(height: 22),
-              Text(value, style: Theme.of(context).textTheme.headlineMedium),
-              Text(label),
-            ]),
-          ),
-        ),
       );
 }
 

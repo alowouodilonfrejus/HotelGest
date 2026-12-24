@@ -1,7 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SettingsPage extends StatelessWidget {
+import '../../infrastructure/api/api_providers.dart';
+
+class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
+
+  @override
+  ConsumerState<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends ConsumerState<SettingsPage> {
+  bool _checkingApi = false;
+  String? _apiStatus;
+
+  Future<void> _checkApi() async {
+    setState(() {
+      _checkingApi = true;
+      _apiStatus = null;
+    });
+    try {
+      final status = await ref.read(apiHealthServiceProvider).check();
+      if (mounted) setState(() => _apiStatus = status);
+    } catch (error) {
+      if (mounted) setState(() => _apiStatus = error.toString());
+    } finally {
+      if (mounted) setState(() => _checkingApi = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -13,6 +39,37 @@ class SettingsPage extends StatelessWidget {
           const Text(
               'Les référentiels de l’hôtel seront gérés depuis cet espace.'),
           const SizedBox(height: 28),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  const Icon(Icons.cloud_outlined),
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Connexion serveur'),
+                        SizedBox(height: 4),
+                        Text('Vérifier la disponibilité de l’API HotelGest.'),
+                      ],
+                    ),
+                  ),
+                  if (_apiStatus != null)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 14),
+                      child: Text(_apiStatus!),
+                    ),
+                  OutlinedButton(
+                    onPressed: _checkingApi ? null : _checkApi,
+                    child: Text(_checkingApi ? 'Test…' : 'Tester l’API'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           Wrap(spacing: 16, runSpacing: 16, children: const [
             _SettingsCard(
                 icon: Icons.hotel,

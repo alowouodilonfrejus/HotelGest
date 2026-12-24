@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../logic/auth/auth_models.dart';
+import '../../infrastructure/api/api_config.dart';
+import '../../infrastructure/api/api_auth_service.dart';
+import '../../infrastructure/api/api_providers.dart';
 import 'auth_providers.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -18,6 +21,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   bool _loading = true;
   bool _setupComplete = false;
   String? _error;
+  final _apiConfig = ApiConfig.fromEnvironment();
 
   @override
   void initState() {
@@ -26,6 +30,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   Future<void> _loadState() async {
+    if (_apiConfig.apiMode) {
+      if (!mounted) return;
+      setState(() {
+        _firstLaunch = false;
+        _loading = false;
+      });
+      return;
+    }
     final firstLaunch = await ref.read(authServiceProvider).isFirstLaunch();
     if (!mounted) return;
     setState(() {
@@ -46,6 +58,22 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _loading = true;
       _error = null;
     });
+    if (_apiConfig.apiMode) {
+      try {
+        final result = await ref.read(apiAuthServiceProvider).login(
+              username: _usernameController.text,
+              password: _passwordController.text,
+            );
+        if (!mounted) return;
+        ref.read(sessionProvider.notifier).state = _toAuthUser(result.user);
+        ref.read(lastActivityProvider.notifier).state = DateTime.now();
+      } catch (error) {
+        if (mounted) setState(() => _error = error.toString());
+      } finally {
+        if (mounted) setState(() => _loading = false);
+      }
+      return;
+    }
     final service = ref.read(authServiceProvider);
     try {
       if (_firstLaunch && !_setupComplete) {
@@ -78,6 +106,39 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  AuthUser _toAuthUser(ApiUser user) {
+    final role = user.roles.isEmpty
+        ? UserRole.receptionist
+        : UserRole.fromCode(user.roles.first);
+    final permissions = <String>{};
+    if (user.roles.contains('administrator')) {
+      permissions.add('*');
+    } else if (user.roles.contains('receptionist')) {
+      permissions.addAll({
+        'rooms.read',
+        'clients.read',
+        'clients.write',
+        'reservations.read',
+        'reservations.write',
+        'stays.read',
+        'stays.check_in',
+        'invoices.read',
+        'invoices.write',
+        'payments.write',
+      });
+    } else if (user.roles.contains('server')) {
+      permissions.addAll({'restaurant.read', 'consumptions.write'});
+    }
+    return AuthUser(
+      id: 0,
+      username: user.username,
+      displayName: user.displayName,
+      role: role,
+      permissions: permissions,
+      mustChangePassword: false,
+    );
   }
 
   @override
